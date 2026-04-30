@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Scholar: Informatics Academy 5.0</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Orbitron:wght@500&display=swap');
+
+        :root {
+            --primary: #4834d4;
+            --secondary: #22a6b3;
+            --success: #6ab04c;
+            --danger: #eb4d4b;
+            --warning: #f9ca24;
+            --dark: #2d3436;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: linear-gradient(135deg, #6c5ce7, #a29bfe, #00d2ff);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            margin: 0; padding: 20px; min-height: 100vh;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            max-width: 950px; margin: 0 auto; background: var(--glass);
+            padding: 35px; border-radius: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .screen { display: none; }
+        .active { display: block; animation: fadeIn 0.8s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .btn-group { display: flex; justify-content: center; gap: 15px; margin-bottom: 25px; }
+        .btn {
+            padding: 12px 25px; border: none; border-radius: 50px; cursor: pointer;
+            font-weight: 700; transition: 0.3s; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn-lang { background: white; color: var(--primary); border: 2px solid var(--primary); }
+        .btn-lang.active { background: var(--primary); color: white; }
+        .btn-start { background: var(--secondary); color: white; width: 200px; margin: 20px auto; display: block; }
+        .btn-finish { background: var(--dark); color: white; width: 100%; margin-top: 20px; font-size: 18px; }
+
+        input[type="text"], input[type="number"] {
+            padding: 12px; border-radius: 12px; border: 2px solid #ddd; width: 100%; box-sizing: border-box; font-size: 16px;
+        }
+        .task-input { width: 150px !important; text-align: center; }
+
+        .dashboard {
+            display: flex; justify-content: space-between; align-items: center;
+            background: #2d3436; color: white; padding: 15px 25px; border-radius: 20px; margin-bottom: 20px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .level-nav { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; }
+        .level-btn {
+            flex: 1; padding: 15px; border: none; border-radius: 12px; font-weight: bold; cursor: pointer;
+            background: #dfe6e9; color: #636e72; transition: 0.3s;
+        }
+        .level-btn.active { background: var(--primary); color: white; box-shadow: 0 5px 15px rgba(72, 52, 212, 0.4); }
+
+        .glossary-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;
+            margin: 20px 0; max-height: 200px; overflow-y: auto; padding: 10px; background: rgba(0,0,0,0.05); border-radius: 15px;
+        }
+
+        .task-card {
+            background: white; padding: 20px; border-radius: 20px; margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); border-left: 8px solid var(--primary);
+        }
+        
+        .task-row { display: flex; align-items: center; gap: 15px; flex-wrap: wrap; }
+        .task-text { flex: 1; min-width: 300px; font-size: 15px; line-height: 1.4; }
+
+        .ai-assistant {
+            margin-top: 10px; padding: 12px; background: #fff3cd; border-radius: 10px;
+            display: none; border: 1px dashed #856404; font-size: 14px; color: #856404;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; border-radius: 15px; overflow: hidden; }
+        th, td { padding: 15px; border: 1px solid #eee; text-align: center; }
+        th { background: var(--primary); color: white; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="screen-start" class="screen active">
+        <h1 align="center" style="color:var(--primary)">Digital Scholar 5.0</h1>
+        <div class="btn-group">
+            <button class="btn btn-lang active" onclick="setLang('kz')">Kz</button>
+            <button class="btn btn-lang" onclick="setLang('ru')">Ru</button>
+            <button class="btn btn-lang" onclick="setLang('en')">En</button>
+        </div>
+        <div>
+            <input type="text" id="student-name" placeholder="Аты-жөніңіз / Введите имя / Enter name">
+            <button class="btn btn-start" onclick="startApp()">START</button>
+        </div>
+        <h3 id="txt-glossary-title">Терминдер / Словарь / Terms</h3>
+        <div id="glossary-box" class="glossary-grid"></div>
+    </div>
+
+    <div id="screen-game" class="screen">
+        <div class="dashboard">
+            <div><span id="txt-user">User</span>: <strong id="display-name"></strong></div>
+            <div style="color:var(--warning)">⏳ <span id="time-val">300</span>с</div>
+            <div>Score: <strong id="total-score-live">0</strong></div>
+        </div>
+
+        <div class="level-nav">
+            <button class="level-btn active" id="btn-lvl-A" onclick="switchLevel('A')">LEVEL A</button>
+            <button class="level-btn" id="btn-lvl-B" onclick="switchLevel('B')">LEVEL B</button>
+            <button class="level-btn" id="btn-lvl-C" onclick="switchLevel('C')">LEVEL C</button>
+        </div>
+
+        <div id="tasks-container"></div>
+
+        <button class="btn btn-finish" onclick="finishTest()" id="txt-finish-btn">АЯҚТАУ / FINISH</button>
+    </div>
+
+    <div id="screen-result" class="screen">
+        <h2 align="center" style="color:var(--primary)" id="txt-res-title">Нәтижелер</h2>
+        <div id="result-table-box"></div>
+        <div align="center">
+            <h1 id="total-score-final" style="color:var(--success)"></h1>
+            <button class="btn btn-start" onclick="goToStart()">БАСТЫ БЕТ / HOME</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let lang = 'kz';
+    let studentName = '';
+    let currentLevel = 'A';
+    let scores = { A: 0, B: 0, C: 0 };
+    let timer;
+    let timeLeft = 600; // 10 минут
+    let allTasks = { A: [], B: [], C: [] };
+
+    const data = {
+        kz: {
+            user: "Оқушы", level: "Деңгей", score: "Ұпай", total: "Жалпы балл", timeup: "Уақыт аяқталды!", finishBtn: "АЯҚТАУ",
+            terms: [["Ақпарат", "Мәліметтер жиынтығы"], ["Бит", "Ең кіші бірлік"], ["Байт", "8 бит"], ["Килобайт", "1024 байт"], ["Информатика", "Ақпаратты өңдеу ғылымы"], ["Процессор", "Компьютердің миы"], ["Файл", "Атауы бар ақпарат"], ["Бума", "Файлдар жинағы"], ["Кодтау", "Шартты белгілеу"], ["Жад", "Сақтау құрылғысы"], ["Монитор", "Шығару құрылғысы"], ["Пернетақта", "Енгізу құрылғысы"], ["Алгоритм", "Іс-әрекет реті"], ["Программа", "Нұсқаулық"], ["Мегабайт", "1024 Кб"], ["Гегабайт", "1024 Мб"], ["Терабайт", "1024 Гб"], ["Екілік код", "0 мен 1"], ["Пиксель", "Экран нүктесі"], ["Диск", "Сақтау құралы"]],
+            q_text: {
+                A: ["неше бит бар?", "неше байт болады?"],
+                B: ["символдан тұратын мәтіннің көлемін байтпен есептеңіз.", "Кб мәтін неше байттан тұрады?"],
+                C: ["Мб файлды 256 бит/с жылдамдықпен неше секундта көшіруге болады?", "Гб дискіге 512 Мб-тық неше файл сияды?"]
+            }
+        },
+        ru: {
+            user: "Ученик", level: "Уровень", score: "Баллы", total: "Общий балл", timeup: "Время вышло!", finishBtn: "ЗАВЕРШИТЬ",
+            terms: [["Информация", "Сведения о мире"], ["Бит", "Мин. единица"], ["Байт", "8 бит"], ["Килобайт", "1024 байта"], ["Информатика", "Наука об информации"], ["Процессор", "Мозг ПК"], ["Файл", "Данные с именем"], ["Папка", "Группа файлов"], ["Кодирование", "Преобразование"], ["Память", "Хранение"], ["Монитор", "Вывод"], ["Клавиатура", "Ввод"], ["Алгоритм", "Порядок шагов"], ["Программа", "Инструкция"], ["Мегабайт", "1024 Кб"], ["Гигабайт", "1024 Мб"], ["Терабайт", "1024 Гб"], ["Двоичный код", "0 и 1"], ["Пиксель", "Точка экрана"], ["Диск", "Носитель"]],
+            q_text: {
+                A: ["сколько бит?", "сколько это байт?"],
+                B: ["символов. Найдите объем текста в байтах.", "Кб текста. Сколько это байт?"],
+                C: ["Мб файл. Сколько секунд займет передача при 1024 бит/с?", "Гб диск. Сколько файлов по 1024 Мб поместится?"]
+            }
+        },
+        en: {
+            user: "Student", level: "Level", score: "Score", total: "Total", timeup: "Time is up!", finishBtn: "FINISH",
+            terms: [["Information", "Data info"], ["Bit", "Smallest unit"], ["Byte", "8 bits"], ["Kilobyte", "1024 bytes"], ["Informatics", "Data science"], ["Processor", "CPU"], ["File", "Named data"], ["Folder", "Files group"], ["Encoding", "Symbolic form"], ["Memory", "Storage"], ["Monitor", "Output"], ["Keyboard", "Input"], ["Algorithm", "Steps sequence"], ["Program", "Instructions"], ["Megabyte", "1024 KB"], ["Gigabyte", "1024 MB"], ["Terabyte", "1024 GB"], ["Binary code", "0 and 1"], ["Pixel", "Screen dot"], ["Disk", "Media storage"]],
+            q_text: {
+                A: ["how many bits?", "how many bytes?"],
+                B: ["characters. Find size in bytes.", "KB text. How many bytes?"],
+                C: ["MB file. How many seconds to send at 1024 bit/s?", "GB disk. How many 1024 MB files fit?"]
+            }
+        }
+    };
+
+    function setLang(l) {
+        lang = l;
+        document.querySelectorAll('.btn-lang').forEach(b => b.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById('txt-finish-btn').innerText = data[lang].finishBtn;
+        renderGlossary();
+    }
+
+    function renderGlossary() {
+        let html = '';
+        data[lang].terms.forEach(t => html += `<div><strong>${t[0]}:</strong> ${t[1]}</div>`);
+        document.getElementById('glossary-box').innerHTML = html;
+    }
+
+    function startApp() {
+        studentName = document.getElementById('student-name').value;
+        if (!studentName) { alert("Name please!"); return; }
+        scores = { A: 0, B: 0, C: 0 }; timeLeft = 600;
+        document.getElementById('display-name').innerText = studentName;
+        document.getElementById('total-score-live').innerText = "0";
+        
+        generateUniqueTasks();
+        document.getElementById('screen-start').classList.remove('active');
+        document.getElementById('screen-game').classList.add('active');
+        switchLevel('A');
+        startTimer();
+    }
+
+    function generateUniqueTasks() {
+        for(let lvl of ['A', 'B', 'C']) {
+            allTasks[lvl] = [];
+            for(let i=0; i<10; i++) {
+                allTasks[lvl].push(createComplexProblem(lvl, i));
+            }
+        }
+    }
+
+    function createComplexProblem(lvl, index) {
+        let n = Math.floor(Math.random() * 50) + 5;
+        let q, ans, hint;
+
+        if (lvl === 'A') {
+            if (index % 2 === 0) {
+                q = `${n} Byte ${data[lang].q_text.A[0]}`;
+                ans = n * 8; hint = `${n} * 8 = ${ans}`;
+            } else {
+                n = (Math.floor(Math.random() * 10) + 1) * 8;
+                q = `${n} Bit ${data[lang].q_text.A[1]}`;
+                ans = n / 8; hint = `${n} / 8 = ${ans}`;
+            }
+        } else if (lvl === 'B') {
+            if (index % 2 === 0) {
+                let chars = n * 100;
+                q = `${chars} ${data[lang].q_text.B[0]}`;
+                ans = chars; hint = `1 char = 1 Byte. So ${chars} * 1 = ${ans}`;
+            } else {
+                q = `${n} ${data[lang].q_text.B[1]}`;
+                ans = n * 1024; hint = `${n} * 1024 = ${ans}`;
+            }
+        } else {
+            if (index % 2 === 0) {
+                let mb = Math.floor(Math.random() * 5) + 1;
+                q = `${mb} ${data[lang].q_text.C[0]}`;
+                ans = (mb * 1024 * 1024 * 8) / 1024; // Simplifying for 5th grade logic
+                hint = `${mb}MB * 1024 * 1024 * 8 / 1024`;
+            } else {
+                let gb = Math.floor(Math.random() * 4) + 2;
+                q = `${gb} ${data[lang].q_text.C[1]}`;
+                ans = gb * 1024 / 512;
+                hint = `(${gb} * 1024) / 512 = ${ans}`;
+            }
+        }
+        return { q, ans, hint, solved: false, userVal: '' };
+    }
+
+    function switchLevel(lvl) {
+        currentLevel = lvl;
+        document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('btn-lvl-' + lvl).classList.add('active');
+        renderTasks();
+    }
+
+    function renderTasks() {
+        let container = document.getElementById('tasks-container');
+        container.innerHTML = '';
+        allTasks[currentLevel].forEach((task, i) => {
+            container.innerHTML += `
+                <div class="task-card">
+                    <div class="task-row">
+                        <div class="task-text"><strong>№${i+1}.</strong> ${task.q}</div>
+                        <input type="number" class="task-input" id="inp-${currentLevel}-${i}" 
+                            value="${task.userVal}" ${task.solved ? 'disabled' : ''} onchange="checkAnswer(${i})">
+                        <span id="stat-${currentLevel}-${i}">${task.solved ? '✅' : ''}</span>
+                    </div>
+                    <div class="ai-assistant" id="ai-${currentLevel}-${i}"></div>
+                </div>
+            `;
+        });
+    }
+
+    function checkAnswer(idx) {
+        let input = document.getElementById(`inp-${currentLevel}-${idx}`);
+        let task = allTasks[currentLevel][idx];
+        let ai = document.getElementById(`ai-${currentLevel}-${idx}`);
+        let stat = document.getElementById(`stat-${currentLevel}-${idx}`);
+        task.userVal = input.value;
+
+        if (Math.abs(parseFloat(input.value) - task.ans) < 0.01) {
+            task.solved = true; input.disabled = true;
+            ai.style.display = 'none'; stat.innerText = '✅ +1'; stat.style.color = 'var(--success)';
+            scores[currentLevel]++;
+            document.getElementById('total-score-live').innerText = scores.A + scores.B + scores.C;
+        } else {
+            ai.style.display = 'block'; ai.innerHTML = `🤖 <strong>AI Helper:</strong> ${task.hint}`;
+            stat.innerText = '❌'; stat.style.color = 'var(--danger)';
+        }
+    }
+
+    function startTimer() {
+        if (timer) clearInterval(timer);
+        timer = setInterval(() => {
+            timeLeft--;
+            document.getElementById('time-val').innerText = timeLeft;
+            if (timeLeft <= 0) { clearInterval(timer); finishTest(); }
+        }, 1000);
+    }
+
+    function finishTest() {
+        clearInterval(timer);
+        document.getElementById('screen-game').classList.remove('active');
+        document.getElementById('screen-result').classList.add('active');
+        let total = scores.A + scores.B + scores.C;
+        document.getElementById('result-table-box').innerHTML = `
+            <table>
+                <tr><th>${data[lang].level}</th><th>${data[lang].score}</th></tr>
+                <tr><td>A (Basic)</td><td>${scores.A} / 10</td></tr>
+                <tr><td>B (Complex)</td><td>${scores.B} / 10</td></tr>
+                <tr><td>C (Advanced)</td><td>${scores.C} / 10</td></tr>
+            </table>`;
+        document.getElementById('total-score-final').innerText = `${data[lang].total}: ${total} / 30`;
+    }
+
+    function goToStart() {
+        document.getElementById('screen-result').classList.remove('active');
+        document.getElementById('screen-start').classList.add('active');
+        document.getElementById('student-name').value = '';
+    }
+
+    renderGlossary();
+</script>
+</body>
+</html>
